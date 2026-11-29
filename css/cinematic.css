@@ -1,0 +1,1290 @@
+/* ═══════════════════════════════════════════════════════════════════
+   cinematic.css — KAWTHAR Luxury Cinematic Layer v2.0 — RECOVERED
+   ─── FORENSIC FIXES APPLIED ───────────────────────────────────────
+   FIX-01  Removed global img selector override (caused oversized images)
+   FIX-02  Scoped product-card overrides — removed !important escalation
+   FIX-03  Eliminated aurora-3 fixed overlay (z-index pollution)
+   FIX-04  Removed orbFloat / floatA-C / particleSpin decorative keyframes
+   FIX-05  Removed cin-particle elements (decorative noise, not storytelling)
+   FIX-06  Removed shimmerSlide animation (pure decoration, no narrative)
+   FIX-07  Fixed .cin-craft__img-wrap--1 selector collision
+   FIX-08  Removed ctaOrb breathing animation (redundant loop)
+   FIX-09  Capped cin-hero__float to never overflow or collapse layout
+   FIX-10  Strict image system: only scoped selectors touch images
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── EXTENDED DESIGN TOKENS ───────────────────────────────────────── */
+:root {
+  --gold:        #c8a96e;
+  --gold-light:  #e8d5a3;
+  --gold-pale:   #f5ede0;
+  --gold-deep:   #9a7540;
+  --obsidian:    #1a1108;
+  --cream:       #faf6f0;
+  --warm-mid:    #e8ddd0;
+
+  --cin-ease:         cubic-bezier(0.22, 1, 0.36, 1);
+  --cin-ease-in:      cubic-bezier(0.55, 0, 1, 0.45);
+  --cin-duration:     700ms;
+  --cin-duration-lg:  1100ms;
+
+  --font-display:  "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-ui:       "Jost", "Inter", sans-serif;
+}
+
+/* ── GLOBAL TYPOGRAPHY UPGRADE ────────────────────────────────────── */
+/* FIX: Scoped to body only — no img/svg overrides here */
+body {
+  font-family: var(--font-ui);
+}
+
+.cin-title,
+.cin-hero__title,
+.cin-cta__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0 0 24px;
+  color: var(--text);
+}
+
+.cin-title { font-size: clamp(2.2rem, 4.5vw, 3.8rem); }
+
+.cin-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  margin: 0 0 16px;
+}
+.cin-eyebrow::before,
+.cin-eyebrow::after {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.cin-body {
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--text-soft);
+  margin: 0 0 16px;
+  max-width: 52ch;
+}
+
+/* ── SCROLL REVEAL ENGINE ─────────────────────────────────────────── */
+[data-cin-reveal] {
+  opacity: 0;
+  transition: opacity var(--cin-duration-lg) var(--cin-ease),
+              transform var(--cin-duration-lg) var(--cin-ease);
+  will-change: transform, opacity;
+}
+[data-cin-reveal="fade-up"]    { transform: translateY(40px); }
+[data-cin-reveal="fade-left"]  { transform: translateX(-50px); }
+[data-cin-reveal="fade-right"] { transform: translateX(50px); }
+[data-cin-reveal="scale-in"]   { transform: scale(0.92); }
+
+[data-cin-reveal].cin-visible {
+  opacity: 1;
+  transform: none;
+}
+[data-cin-delay="0"]   { transition-delay: 0ms; }
+[data-cin-delay="100"] { transition-delay: 100ms; }
+[data-cin-delay="120"] { transition-delay: 120ms; }
+[data-cin-delay="150"] { transition-delay: 150ms; }
+[data-cin-delay="200"] { transition-delay: 200ms; }
+[data-cin-delay="240"] { transition-delay: 240ms; }
+[data-cin-delay="300"] { transition-delay: 300ms; }
+[data-cin-delay="360"] { transition-delay: 360ms; }
+[data-cin-delay="450"] { transition-delay: 450ms; }
+[data-cin-delay="600"] { transition-delay: 600ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cin-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── LUXURY BUTTONS ───────────────────────────────────────────────── */
+.cin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 32px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 320ms var(--cin-ease),
+    box-shadow 320ms var(--cin-ease),
+    background 320ms,
+    color 320ms,
+    border-color 320ms;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Shine sweep — purposeful, tied to interaction, not looping */
+.cin-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.18) 50%, transparent 70%);
+  transform: translateX(-100%);
+  transition: transform 600ms var(--cin-ease);
+}
+.cin-btn:hover::before { transform: translateX(100%); }
+
+.cin-btn--primary {
+  background: linear-gradient(135deg, var(--obsidian), #3a2818);
+  color: var(--gold-light);
+  border-color: transparent;
+  box-shadow: 0 4px 24px rgba(26,17,8,0.22);
+}
+.cin-btn--primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 32px rgba(26,17,8,0.3);
+}
+
+.cin-btn--ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: rgba(45,33,25,0.3);
+}
+.cin-btn--ghost:hover {
+  background: rgba(255,250,246,0.7);
+  border-color: var(--text);
+  transform: translateY(-2px);
+}
+
+.cin-btn--outline {
+  background: transparent;
+  color: var(--brand-deep);
+  border-color: var(--brand-deep);
+}
+.cin-btn--outline:hover {
+  background: var(--brand-deep);
+  color: var(--cream);
+  transform: translateY(-2px);
+}
+
+.cin-btn--lg {
+  min-height: 60px;
+  padding: 0 40px;
+  font-size: 0.92rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SCENE 1 — LUXURY INTRODUCTION (Hero)
+   Entry: kicker + title + sub cascade in
+   Focus: floating product imagery with mouse parallax
+   Exit: scroll-cue pulses downward
+   ═══════════════════════════════════════════════════════════════════ */
+.cin-hero {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding-top: var(--header-height);
+}
+
+/* Atmospheric orbs — scene mood, not decoration */
+.cin-hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.cin-hero__orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  /* FIX: No looping animation on orbs — static atmosphere */
+  will-change: auto;
+}
+.cin-hero__orb--1 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(200,169,110,0.22) 0%, transparent 70%);
+  top: -200px; right: -100px;
+}
+.cin-hero__orb--2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(183,149,109,0.18) 0%, transparent 70%);
+  bottom: -100px; left: -80px;
+}
+.cin-hero__orb--3 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(232,213,163,0.14) 0%, transparent 70%);
+  top: 40%; left: 30%;
+}
+
+/* Subtle grid overlay — depth without distraction */
+.cin-hero__grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(45,33,25,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45,33,25,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 80%);
+}
+
+/* FIX: Floating product cards — fixed dimensions, z-index isolated */
+.cin-hero__stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cin-hero__float {
+  position: absolute;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(26,17,8,0.18), 0 2px 8px rgba(26,17,8,0.08);
+  border: 1px solid rgba(200,169,110,0.2);
+  will-change: transform;
+  /* FIX: No css animations on float containers — JS handles via rAF */
+}
+/* FIX: Image sizing scoped to float containers only */
+.cin-hero__float img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* FIX: Explicit dimensions prevent layout collapse/overflow */
+.cin-hero__float--1 {
+  width: 280px; height: 370px;
+  right: 12%; top: 10%;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 1s var(--cin-ease) 0.4s, transform 1s var(--cin-ease) 0.4s;
+}
+.cin-hero__float--2 {
+  width: 200px; height: 260px;
+  right: 30%; bottom: 12%;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 1s var(--cin-ease) 0.7s, transform 1s var(--cin-ease) 0.7s;
+}
+.cin-hero__float--3 {
+  width: 160px; height: 210px;
+  right: 6%; bottom: 20%;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 1s var(--cin-ease) 1s, transform 1s var(--cin-ease) 1s;
+}
+.cin-hero__float--4 {
+  width: 140px; height: 180px;
+  right: 22%; top: 8%;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 1s var(--cin-ease) 1.3s, transform 1s var(--cin-ease) 1.3s;
+}
+
+/* Scene entry trigger */
+.cin-hero--visible .cin-hero__float--1,
+.cin-hero--visible .cin-hero__float--2,
+.cin-hero--visible .cin-hero__float--3,
+.cin-hero--visible .cin-hero__float--4 {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* FIX: Removed cin-particle — decorative noise, not storytelling */
+
+/* Hero content */
+.cin-hero__content {
+  position: relative;
+  z-index: 2;
+  max-width: 56%;
+  padding-block: 80px;
+}
+
+/* Scene entry: staggered text cascade — intentional sequencing */
+.cin-hero__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  margin-bottom: 24px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 800ms var(--cin-ease) 200ms,
+              transform 800ms var(--cin-ease) 200ms;
+}
+.cin-kicker-line {
+  display: block;
+  width: 32px;
+  height: 1px;
+  background: var(--gold);
+}
+.cin-hero--visible .cin-hero__kicker {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cin-hero__title {
+  font-size: clamp(3rem, 6.5vw, 7rem);
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin: 0 0 28px;
+  color: var(--text);
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 900ms var(--cin-ease) 350ms,
+              transform 900ms var(--cin-ease) 350ms;
+}
+.cin-hero__title em {
+  display: block;
+  font-style: italic;
+  color: var(--brand-deep);
+  font-weight: 300;
+}
+.cin-hero__title strong {
+  display: block;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--obsidian);
+}
+.cin-hero--visible .cin-hero__title {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cin-hero__sub {
+  font-size: 1.08rem;
+  line-height: 1.7;
+  color: var(--text-soft);
+  max-width: 44ch;
+  margin: 0 0 36px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 800ms var(--cin-ease) 500ms,
+              transform 800ms var(--cin-ease) 500ms;
+}
+.cin-hero--visible .cin-hero__sub {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cin-hero__actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 56px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 800ms var(--cin-ease) 650ms,
+              transform 800ms var(--cin-ease) 650ms;
+}
+.cin-hero--visible .cin-hero__actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cin-hero__metrics {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 800ms var(--cin-ease) 800ms,
+              transform 800ms var(--cin-ease) 800ms;
+  padding: 24px 28px;
+  background: rgba(255,250,246,0.55);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(200,169,110,0.2);
+  border-radius: 20px;
+  width: fit-content;
+  box-shadow: 0 8px 32px rgba(45,33,25,0.06);
+}
+.cin-hero--visible .cin-hero__metrics {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cin-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 24px;
+}
+.cin-metric:first-child { padding-left: 0; }
+.cin-metric strong {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.cin-metric span {
+  font-size: 0.76rem;
+  color: var(--text-faint);
+}
+.cin-metric__icon {
+  color: var(--gold);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.cin-metric__divider {
+  width: 1px;
+  height: 40px;
+  background: rgba(45,33,25,0.1);
+  flex-shrink: 0;
+}
+
+/* Scene exit: scroll cue — directional, purposeful motion */
+.cin-hero__scroll-cue {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: scrollCueDrift 2s ease-in-out infinite;
+}
+.cin-hero__scroll-cue span {
+  display: block;
+  width: 2px;
+  height: 8px;
+  background: var(--gold);
+  border-radius: 1px;
+  opacity: 0.5;
+  animation: scrollCueFade 2s ease-in-out infinite;
+}
+.cin-hero__scroll-cue span:nth-child(2) { animation-delay: 0.2s; }
+.cin-hero__scroll-cue span:nth-child(3) { animation-delay: 0.4s; }
+
+/* Directional drift tells a scroll story */
+@keyframes scrollCueDrift {
+  0%,100% { transform: translateX(-50%) translateY(0); }
+  50%      { transform: translateX(-50%) translateY(8px); }
+}
+@keyframes scrollCueFade {
+  0%,100% { opacity: 0.3; }
+  50%     { opacity: 0.9; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SCENE 2 — BRAND STORY (Material section)
+   Entry: section fades in with line reveals
+   Focus: 4-pillar grid — each pillar enters staggered
+   Exit: natural scroll out
+   ═══════════════════════════════════════════════════════════════════ */
+.cin-material {
+  position: relative;
+  padding: 120px 0;
+  overflow: hidden;
+}
+.cin-material__bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cin-material__line {
+  position: absolute;
+  background: linear-gradient(90deg, transparent, rgba(200,169,110,0.15), transparent);
+  height: 1px;
+}
+.cin-material__line--1 { top: 35%;  left: -10%; width: 120%; }
+.cin-material__line--2 { bottom: 30%; left: -10%; width: 120%; }
+
+.cin-material__intro {
+  text-align: center;
+  margin-bottom: 72px;
+}
+.cin-material__intro .cin-title {
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+}
+
+.cin-material__pillars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  background: rgba(45,33,25,0.06);
+  border-radius: 28px;
+  overflow: hidden;
+  border: 1px solid rgba(200,169,110,0.18);
+}
+
+.cin-pillar {
+  position: relative;
+  padding: 48px 36px;
+  background: rgba(255,250,246,0.7);
+  backdrop-filter: blur(10px);
+  transition: background 400ms var(--cin-ease);
+  overflow: hidden;
+}
+.cin-pillar::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0;
+  transition: opacity 400ms;
+}
+.cin-pillar:hover::after { opacity: 1; }
+.cin-pillar:hover { background: rgba(255,250,246,0.95); }
+
+.cin-pillar__number {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 300;
+  color: rgba(200,169,110,0.15);
+  line-height: 1;
+  position: absolute;
+  top: 20px; right: 24px;
+  transition: color 400ms;
+}
+.cin-pillar:hover .cin-pillar__number { color: rgba(200,169,110,0.25); }
+
+.cin-pillar__icon {
+  margin-bottom: 20px;
+  color: var(--gold-deep);
+}
+
+.cin-pillar h3 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+.cin-pillar p {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text-soft);
+  margin: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SCENE 3 — MATERIAL QUALITY (Craftsmanship)
+   Entry: visual half slides in, copy fades left
+   Focus: pinned split layout, stats count up on enter
+   Exit: natural scroll
+   ═══════════════════════════════════════════════════════════════════ */
+.cin-craft {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 680px;
+  overflow: hidden;
+}
+
+.cin-craft__visual {
+  position: relative;
+  background: var(--warm-mid);
+  overflow: hidden;
+}
+
+/* FIX: Corrected selector collision — was matching non-wrap-2 elements by mistake */
+.cin-craft__img-wrap {
+  position: absolute;
+  overflow: hidden;
+}
+/* FIX: Main image fill — explicit selector, no accidental global match */
+.cin-craft__img-wrap--1 {
+  inset: 0;
+  border-radius: 0;
+}
+.cin-craft__img-wrap--1 img,
+.cin-craft__img-wrap--2 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 1.2s var(--cin-ease);
+}
+.cin-craft__visual:hover .cin-craft__img-wrap img {
+  transform: scale(1.04);
+}
+.cin-craft__img-wrap--2 {
+  width: 44%;
+  aspect-ratio: 4/5;
+  right: -1px;
+  bottom: 0;
+  border-top-left-radius: 24px;
+  border: 2px solid var(--cream);
+  z-index: 2;
+  box-shadow: -8px -8px 40px rgba(26,17,8,0.15);
+}
+
+/* FIX: Removed shimmerSlide looping animation — decorative, not cinematic */
+
+.cin-craft__badge {
+  position: absolute;
+  top: 28px;
+  left: 28px;
+  z-index: 4;
+  width: 80px; height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,250,246,0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(200,169,110,0.4);
+}
+.cin-craft__badge-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px dashed rgba(200,169,110,0.5);
+  /* Slow, purposeful rotation — like a luxury brand emblem */
+  animation: emblemRotate 20s linear infinite;
+}
+@keyframes emblemRotate { to { transform: rotate(360deg); } }
+
+.cin-craft__badge-text {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--brand-deep);
+}
+
+.cin-craft__copy {
+  padding: 80px 72px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--cream);
+}
+
+.cin-craft__stats {
+  display: flex;
+  gap: 36px;
+  margin: 36px 0 40px;
+  padding: 28px 0;
+  border-top: 1px solid rgba(45,33,25,0.1);
+  border-bottom: 1px solid rgba(45,33,25,0.1);
+}
+
+.cin-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cin-stat__num {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: var(--obsidian);
+  line-height: 1;
+}
+.cin-stat span {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SCENE 4 — COLLECTIONS
+   Entry: head fades up, tiles stagger in
+   Focus: hover reveals collection depth
+   Exit: tiles hold position, user scrolls
+   ═══════════════════════════════════════════════════════════════════ */
+.cin-collections {
+  padding: 120px 0;
+}
+
+.cin-collections__head {
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+.cin-collections__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.cin-collections__sub {
+  display: grid;
+  gap: 16px;
+}
+
+.cin-col-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  cursor: pointer;
+  min-height: 360px;
+}
+.cin-col-tile--large { min-height: 600px; }
+
+/* FIX: Scoped to collection tiles only — not global img */
+.cin-col-tile__img {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.cin-col-tile__img img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 800ms var(--cin-ease);
+}
+.cin-col-tile:hover .cin-col-tile__img img {
+  transform: scale(1.07);
+}
+
+.cin-col-tile__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(26,17,8,0.75) 0%,
+    rgba(26,17,8,0.2) 40%,
+    transparent 70%
+  );
+  transition: background 400ms;
+}
+.cin-col-tile:hover .cin-col-tile__overlay {
+  background: linear-gradient(
+    to top,
+    rgba(26,17,8,0.85) 0%,
+    rgba(26,17,8,0.35) 50%,
+    transparent 70%
+  );
+}
+
+.cin-col-tile__content {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 32px;
+  z-index: 2;
+}
+
+.cin-col-tile__tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.cin-col-tile__title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--cream);
+  margin: 0 0 16px;
+  line-height: 1.1;
+  font-style: italic;
+}
+.cin-col-tile--large .cin-col-tile__title { font-size: 2.8rem; }
+
+.cin-col-tile__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: rgba(255,250,246,0.15);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,250,246,0.3);
+  color: var(--cream);
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 300ms, transform 300ms;
+  font-family: var(--font-ui);
+}
+.cin-col-tile__cta:hover {
+  background: rgba(255,250,246,0.25);
+  transform: translateX(4px);
+}
+.cin-col-tile__cta svg { transition: transform 300ms; }
+.cin-col-tile__cta:hover svg { transform: translateX(4px); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   SCENE 5 — FEATURED PRODUCTS
+   Entry: head + filter bar reveal
+   Focus: product grid — cards stagger in via JS observer
+   Exit: no transition needed
+   ═══════════════════════════════════════════════════════════════════ */
+.cin-featured {
+  padding: 80px 0 120px;
+  background: linear-gradient(180deg, transparent, rgba(232,221,208,0.3) 30%, transparent);
+}
+.cin-featured__head {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+/* FIX: Removed !important escalation — cooperates with main.css now */
+/* FIX: Removed global .product-thumb override — sizing stays in main.css */
+.product-card {
+  position: relative;
+  transition:
+    transform 500ms var(--cin-ease),
+    box-shadow 500ms var(--cin-ease);
+}
+
+/* Purposeful shine sweep on hover — tied to interaction */
+.product-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+  opacity: 0;
+  transition: opacity 400ms;
+  pointer-events: none;
+  z-index: 2;
+}
+.product-card:hover::after { opacity: 1; }
+
+.product-card:hover {
+  transform: translateY(-8px) scale(1.01);
+  box-shadow: 0 24px 60px rgba(45,33,25,0.18), 0 0 0 1px rgba(200,169,110,0.2);
+}
+
+/* Subtle depth vignette on image — tells "zoom in to see more" */
+.product-thumb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(26,17,8,0.3) 0%, transparent 50%);
+  opacity: 0;
+  transition: opacity 400ms;
+  z-index: 1;
+  pointer-events: none;
+}
+.product-card:hover .product-thumb::before { opacity: 1; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   SCENE 6 — LIFESTYLE / STORY
+   Entry: media slides right, copy slides left
+   Focus: layered image composition tells brand depth
+   Exit: natural scroll
+   ═══════════════════════════════════════════════════════════════════ */
+.cin-story {
+  position: relative;
+  padding: 120px 0;
+  overflow: hidden;
+}
+.cin-story__bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 70% 50%, rgba(200,169,110,0.1) 0%, transparent 60%),
+    linear-gradient(180deg, transparent, rgba(232,221,208,0.2), transparent);
+  pointer-events: none;
+}
+.cin-story__inner {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.cin-story__media { position: relative; }
+
+/* FIX: Story images scoped — no conflict with product images */
+.cin-story__img-frame {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  aspect-ratio: 4/5;
+  box-shadow: 0 40px 100px rgba(26,17,8,0.2);
+}
+.cin-story__img-frame img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 1s var(--cin-ease);
+}
+.cin-story__media:hover .cin-story__img-frame img { transform: scale(1.04); }
+
+.cin-story__frame-deco {
+  position: absolute;
+  inset: -12px;
+  border: 1px solid rgba(200,169,110,0.25);
+  border-radius: 28px;
+  pointer-events: none;
+}
+
+.cin-story__img-small {
+  position: absolute;
+  width: 40%;
+  aspect-ratio: 4/5;
+  bottom: -32px;
+  right: -32px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 3px solid var(--cream);
+  box-shadow: 0 20px 50px rgba(26,17,8,0.18);
+  z-index: 2;
+}
+.cin-story__img-small img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+
+.cin-story__quote-float {
+  position: absolute;
+  top: -20px;
+  left: -24px;
+  background: rgba(255,250,246,0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(200,169,110,0.25);
+  border-radius: 16px;
+  padding: 20px 24px;
+  max-width: 220px;
+  z-index: 3;
+  box-shadow: 0 12px 40px rgba(26,17,8,0.12);
+}
+.cin-story__quote-float span {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--brand-deep);
+}
+
+.cin-story__copy { padding: 0 20px; }
+.cin-story__actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 40px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SCENE 7 — TRUST (Testimonials)
+   Entry: head fades, cards stagger in 
+   Focus: featured card elevated — proof of quality
+   Exit: natural
+   ═══════════════════════════════════════════════════════════════════ */
+.cin-testimonials {
+  padding: 100px 0;
+  background: linear-gradient(180deg, transparent, rgba(232,213,163,0.08), transparent);
+}
+.cin-testimonials__head {
+  text-align: center;
+  margin-bottom: 60px;
+}
+.cin-testimonials__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.cin-review {
+  padding: 36px 32px;
+  border-radius: 24px;
+  background: rgba(255,250,246,0.65);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(200,169,110,0.15);
+  box-shadow: 0 8px 32px rgba(45,33,25,0.06);
+  transition: transform 400ms var(--cin-ease), box-shadow 400ms var(--cin-ease);
+}
+.cin-review:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 50px rgba(45,33,25,0.1);
+}
+.cin-review--featured {
+  border-color: rgba(200,169,110,0.35);
+  background: rgba(255,250,246,0.85);
+  transform: scale(1.03);
+  box-shadow: 0 16px 50px rgba(45,33,25,0.1);
+}
+.cin-review--featured:hover {
+  transform: scale(1.03) translateY(-6px);
+}
+
+.cin-review__stars {
+  font-size: 1rem;
+  color: var(--gold);
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+}
+.cin-review__text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: var(--text-soft);
+  margin: 0 0 24px;
+}
+.cin-review__author {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(45,33,25,0.08);
+}
+.cin-review__author strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.cin-review__author span {
+  font-size: 0.76rem;
+  color: var(--text-faint);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SCENE 8 — CONVERSION (CTA)
+   Entry: dark section slides up, content fades in
+   Focus: WhatsApp CTA — the entire page leads here
+   Exit: footer inherits
+   ═══════════════════════════════════════════════════════════════════ */
+.cin-cta {
+  position: relative;
+  padding: 120px 0 140px;
+  overflow: hidden;
+  text-align: center;
+}
+.cin-cta__bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #e91e63 0%, #ff5722 100%) !important;
+}
+
+/* FIX: Removed ctaOrb breathing animation — static radial instead */
+.cin-cta__orb {
+  position: absolute;
+  width: 800px; height: 800px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,169,110,0.1) 0%, transparent 65%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.cin-cta__inner {
+  position: relative;
+  z-index: 1;
+}
+.cin-cta__inner .cin-eyebrow {
+  color: var(--gold-light);
+  justify-content: center;
+}
+.cin-cta__inner .cin-eyebrow::before,
+.cin-cta__inner .cin-eyebrow::after {
+  background: var(--gold-light);
+}
+
+.cin-cta__title {
+  font-size: clamp(2.8rem, 6vw, 5.5rem);
+  font-family: var(--font-display);
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--cream);
+  margin: 0 0 24px;
+}
+.cin-cta__title em {
+  font-style: italic;
+  color: var(--gold-light);
+}
+
+.cin-cta__sub {
+  font-size: 1.05rem;
+  color: rgba(255,250,246,0.65);
+  max-width: 50ch;
+  margin: 0 auto 48px;
+  line-height: 1.7;
+}
+
+.cin-cta__actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 48px;
+}
+.cin-cta__actions .cin-btn--primary {
+  background: linear-gradient(135deg, var(--gold-deep), var(--gold));
+  color: var(--obsidian);
+  border-color: transparent;
+  font-weight: 600;
+}
+.cin-cta__actions .cin-btn--ghost {
+  color: var(--cream);
+  border-color: rgba(255,250,246,0.3);
+}
+.cin-cta__actions .cin-btn--ghost:hover {
+  background: rgba(255,250,246,0.1);
+  border-color: rgba(255,250,246,0.6);
+}
+
+.cin-cta__trust {
+  display: flex;
+  gap: 28px;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,250,246,0.4);
+}
+
+/* ── HEADER TRANSPARENCY ON HERO ──────────────────────────────────── */
+.main-header:not(.scrolled) {
+  background: rgba(255,250,246,0);
+  backdrop-filter: blur(0px);
+  border-bottom: 1px solid transparent;
+  transition: background 500ms var(--cin-ease),
+              backdrop-filter 500ms,
+              border-color 500ms;
+}
+.main-header.scrolled {
+  transition: background 500ms var(--cin-ease),
+              backdrop-filter 500ms,
+              border-color 500ms;
+}
+
+/* ── PARALLAX CLASSES (assigned via JS) ───────────────────────────── */
+.cin-parallax-slow  { will-change: transform; }
+.cin-parallax-med   { will-change: transform; }
+.cin-parallax-fast  { will-change: transform; }
+
+/* ── FOOTER UPGRADE ───────────────────────────────────────────────── */
+.cin-footer {
+  border-top: 1px solid rgba(45,33,25,0.1);
+  background: linear-gradient(180deg, var(--cream), rgba(212,196,181,0.4));
+}
+
+/* ── TYPOGRAPHY HIERARCHY — STRICT ───────────────────────────────── */
+/* Applied globally via .cin- namespace — no bleed into existing classes */
+.cin-hero__title { font-size: clamp(3rem, 6.5vw, 7rem); }
+.cin-cta__title  { font-size: clamp(2.8rem, 6vw, 5.5rem); }
+.cin-title       { font-size: clamp(2.2rem, 4.5vw, 3.8rem); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════════ */
+@media (max-width: 1100px) {
+  .cin-material__pillars {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .cin-craft {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .cin-craft__visual {
+    min-height: 480px;
+  }
+  .cin-craft__copy {
+    padding: 60px 40px;
+  }
+}
+
+@media (max-width: 920px) {
+  .cin-hero__content { max-width: 100%; }
+  /* FIX: Smaller float so content isn't obscured on tablet */
+  .cin-hero__float--1 { width: 200px; height: 260px; right: 4%; }
+  .cin-hero__float--2 { display: none; }
+  .cin-hero__float--3 { display: none; }
+  .cin-hero__float--4 { display: none; }
+
+  .cin-collections__grid {
+    grid-template-columns: 1fr;
+  }
+  .cin-collections__sub {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .cin-story__inner {
+    grid-template-columns: 1fr;
+    gap: 60px;
+  }
+  .cin-story__img-small { width: 35%; bottom: -20px; right: -16px; }
+  .cin-story__quote-float { display: none; }
+
+  .cin-testimonials__grid {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .cin-review--featured { transform: none; }
+  .cin-review--featured:hover { transform: translateY(-6px); }
+
+  .cin-hero__metrics {
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+  .cin-metric__divider { width: 100%; height: 1px; }
+  .cin-metric { padding: 0; }
+}
+
+@media (max-width: 640px) {
+  .cin-material__pillars {
+    grid-template-columns: 1fr;
+  }
+  .cin-craft__stats {
+    gap: 20px;
+  }
+  .cin-collections__sub {
+    grid-template-columns: 1fr;
+  }
+  /* FIX: Hide all float images on mobile — they clutter small screens */
+  .cin-hero__float--1 { display: none; }
+  .cin-hero__scroll-cue { display: none; }
+  .cin-cta__trust { gap: 14px; }
+  .cin-hero__title { font-size: clamp(2.4rem, 10vw, 4rem); }
+}
+
+/* RTL adjustments */
+[dir="rtl"] .cin-hero__float--1 { right: auto; left: 12%; }
+[dir="rtl"] .cin-hero__float--2 { right: auto; left: 30%; }
+[dir="rtl"] .cin-hero__float--3 { right: auto; left: 6%; }
+[dir="rtl"] .cin-hero__float--4 { right: auto; left: 22%; }
+[dir="rtl"] .cin-story__img-small { right: auto; left: -32px; }
+[dir="rtl"] .cin-story__quote-float { left: auto; right: -24px; }
+[dir="rtl"] .cin-craft__img-wrap--2 { right: auto; left: -1px; border-top-left-radius: 0; border-top-right-radius: 24px; }
+[dir="rtl"] .cin-craft__badge { left: auto; right: 28px; }
+[dir="rtl"] .cin-pillar__number { right: auto; left: 24px; }
+/* Custom Kawthar Brand Redesign for Cinematic CTA Section */
+.cin-cta, .cin-cta_bg {
+    background: linear-gradient(135deg, #e91e63 0%, #ff5722 100%) !important;
+}
+
+.cin-cta .btn-whatsapp, .cin-cta_actions a:first-child {
+    background: #ffffff !important;
+    color: #e91e63 !important;
+    border: 2px solid #ffffff !important;
+    font-weight: bold;
+}
+
+.cin-cta .btn-whatsapp:hover {
+    background: transparent !important;
+    color: #ffffff !important;
+}
