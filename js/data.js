@@ -25,41 +25,119 @@ let _loadPromise = null;
 const sortProducts = (items) => [...items].sort((a, b) => Number(b.id) - Number(a.id));
 const notify = () => window.dispatchEvent(new CustomEvent("kawtharabdo-products-updated"));
 
+// CSV parser that respects quoted fields, commas and line breaks inside
+// quoted fields, and escaped double quotes ("").
+const parseCSV = (csvText) => {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < csvText.length; i++) {
+    const char = csvText[i];
+    const nextChar = csvText[i + 1];
+
+    if (inQuotes) {
+      if (char === '"' && nextChar === '"') {
+        field += '"';
+        i++;
+      } else if (char === '"') {
+        inQuotes = false;
+      } else {
+        field += char;
+      }
+    } else if (char === '"' && field === "") {
+      inQuotes = true;
+    } else if (char === ",") {
+      row.push(field);
+      field = "";
+    } else if (char === "\n" || char === "\r") {
+      if (char === "\r" && nextChar === "\n") i++;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+    } else {
+      field += char;
+    }
+  }
+
+  if (field !== "" || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+
+  return rows;
+};
+
+// Numeric sheet IDs are kept as-is. Text IDs (e.g. "KWT-BL-015") are hashed
+// into a stable number above the legacy IDs, so the same text ID always
+// produces the same numeric ID on every load and new products sort first.
+const stableProductId = (rawId, fallbackSeed, usedIds) => {
+  const textId = String(rawId ?? "").trim();
+  const numericId = Number(textId);
+
+  if (textId && Number.isFinite(numericId) && numericId > 0) {
+    let id = numericId;
+    while (usedIds.has(id)) id++;
+    usedIds.add(id);
+    return id;
+  }
+
+  const seed = textId || String(fallbackSeed ?? "").trim() || "product";
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  let id = 1000000 + ((hash >>> 0) % 900000000);
+  while (usedIds.has(id)) id++;
+  usedIds.add(id);
+  return id;
+};
+
 const fetchProductsFromSheet = async () => {
     try {
         const response = await fetch(googleSheetCSVUrl);
         if (!response.ok) throw new Error("Failed to fetch CSV");
-        
+
         const csvText = await response.text();
-        const rows = csvText.split('\n');
+        const rows = parseCSV(csvText);
         const parsedProducts = [];
+        const usedIds = new Set();
 
         // تخطي صف العناوين الأول
         for (let i = 1; i < rows.length; i++) {
-            if (!rows[i].trim()) continue;
-            
-            // الحل: كود الفصل الصحيح الذي يعتمد على الفواصل فقط (,) ويتجاهل المسافات
-            const row = rows[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-            const cleanRow = row.map(cell => cell.replace(/^"|"$/g, '').trim());
+            const cleanRow = rows[i].map(cell => String(cell ?? "").trim());
 
-            if (cleanRow.length >= 10) {
-                parsedProducts.push({
-                    id: Number(cleanRow[0]) || Date.now(),
-                    nameAr: cleanRow[1],
-                    name: cleanRow[2],
-                    category: cleanRow[3] || 'necklace',
-                    price: Number(cleanRow[4]) || 0,
-                    badgeAr: cleanRow[5],
-                    badge: "Featured",
-                    descriptionAr: cleanRow[6],
-                    description: cleanRow[7],
-                    materialAr: cleanRow[8],
-                    material: "Stainless Steel Anti Rust",
-                    image: cleanRow[9],
-                    slug: cleanRow[10] || "",
-                    alt: cleanRow[1] || cleanRow[2]
-                });
-            }
+            // تخطي الصفوف الفاضية والمنتجات من غير اسم أو بسعر غير صالح
+            if (cleanRow.every(cell => !cell)) continue;
+            if (cleanRow.length < 10) continue;
+
+            const nameAr = cleanRow[1];
+            const name = cleanRow[2];
+            const price = Number(String(cleanRow[4]).replace(/,/g, ""));
+
+            if (!nameAr && !name) continue;
+            if (!Number.isFinite(price) || price <= 0) continue;
+
+            parsedProducts.push({
+                id: stableProductId(cleanRow[0], `${nameAr}|${name}|${cleanRow[10] || ""}`, usedIds),
+                nameAr,
+                name,
+                category: cleanRow[3] || 'necklace',
+                price,
+                badgeAr: cleanRow[5],
+                badge: "Featured",
+                descriptionAr: cleanRow[6],
+                description: cleanRow[7],
+                materialAr: cleanRow[8],
+                material: "Stainless Steel Anti Rust",
+                image: cleanRow[9],
+                slug: cleanRow[10] || "",
+                alt: nameAr || name
+            });
         }
 
         if (parsedProducts.length > 0) {
@@ -67,18 +145,18 @@ const fetchProductsFromSheet = async () => {
             notify();
             return productsCache;
         }
-        
+
     } catch (error) {
         console.error("KAWTHAR: Fetching from Google Sheets failed. Using fallback.", error);
     }
-    
+
     productsCache = [...fallbackProducts];
     notify();
     return productsCache;
 };
 
 const _loadProducts = async () => {
-    productsCache = [...fallbackProducts]; 
+    productsCache = [...fallbackProducts];
     await fetchProductsFromSheet();
 };
 
