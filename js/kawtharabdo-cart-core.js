@@ -124,7 +124,7 @@
   // Product page WhatsApp link includes name, price and page URL.
   function fixProductWhatsApp() {
     if (!/product\.html/.test(location.pathname)) return;
-    var title = document.querySelector("h1");
+    var title = Array.from(document.querySelectorAll("h1")).find(function (el) { return el.textContent.trim(); }) || { textContent: document.title.split("|")[0] };
     if (!title || !title.textContent.trim()) return;
     var priceEl = document.querySelector("[class*='price']");
     var price = priceEl ? priceEl.textContent.trim() : "";
