@@ -91,7 +91,7 @@ const stableProductId = (rawId, fallbackSeed, usedIds) => {
     hash = Math.imul(hash, 16777619);
   }
 
-  let id = 1000000 + ((hash >>> 0) % 900000000);
+  let id = 9000000000000 + ((hash >>> 0) % 900000000000);
   while (usedIds.has(id)) id++;
   usedIds.add(id);
   return id;
