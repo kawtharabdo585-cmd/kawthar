@@ -58,6 +58,8 @@
     else if (action === "cart-increase") { cart[index].qty = itemQty(cart[index]) + 1; cart[index].quantity = cart[index].qty; }
     else { cart[index].qty = Math.max(1, itemQty(cart[index]) - 1); cart[index].quantity = cart[index].qty; }
     writeCart(cart);
+    try { sessionStorage.setItem("kawthar_cust", JSON.stringify({ n: (document.getElementById("custName") || {}).value || "", p: (document.getElementById("custPhone") || {}).value || "", a: (document.getElementById("custAddress") || {}).value || "", g: (document.getElementById("custGov") || {}).value || "" })); } catch (e) {}
+    location.reload();
     updateShippingBar();
   });
 
@@ -77,6 +79,7 @@
       '<p style="margin:0 0 10px">Please confirm your order and availability with us first. After we confirm, we will ask you for the InstaPay transfer screenshot.</p>';
     confirmBtn.parentNode.insertBefore(box, confirmBtn);
     confirmBtn.textContent = "Confirm order on WhatsApp";
+    try { var saved = JSON.parse(sessionStorage.getItem("kawthar_cust") || "{}"); if (saved.n) document.getElementById("custName").value = saved.n; if (saved.p) document.getElementById("custPhone").value = saved.p; if (saved.a) document.getElementById("custAddress").value = saved.a; if (saved.g) document.getElementById("custGov").value = saved.g; } catch (e) {}
 
     // Capture phase + stopPropagation replaces the duplicated legacy
     // confirm handlers so exactly one WhatsApp message is opened.
