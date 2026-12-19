@@ -6,7 +6,7 @@
   var FREE_SHIPPING_THRESHOLD = 800;
   var SHIPPING_FEE = 50;
   var WHATSAPP_NUMBER = "201034110499";
-  var CART_KEY = "kawthar_cart";
+  var CART_KEY = "kawtharabdo_cart";
 
   function readCart() {
     try {
