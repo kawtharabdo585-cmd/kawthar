@@ -51,12 +51,12 @@
     if (!btn || !/checkout\.html/.test(location.pathname)) return;
     var id = btn.getAttribute("data-id");
     var cart = readCart();
-    var index = cart.findIndex(function (item) { return String(item.id) === String(id); });
+    var index = cart.findIndex(function (item) { return String(item.id || item.productId) === String(id); });
     if (index < 0) return;
     var action = btn.getAttribute("data-action");
     if (action === "cart-remove") cart.splice(index, 1);
-    else if (action === "cart-increase") cart[index].qty = itemQty(cart[index]) + 1;
-    else cart[index].qty = Math.max(1, itemQty(cart[index]) - 1);
+    else if (action === "cart-increase") { cart[index].qty = itemQty(cart[index]) + 1; cart[index].quantity = cart[index].qty; }
+    else { cart[index].qty = Math.max(1, itemQty(cart[index]) - 1); cart[index].quantity = cart[index].qty; }
     writeCart(cart);
     updateShippingBar();
   });
