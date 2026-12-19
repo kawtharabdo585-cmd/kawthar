@@ -671,13 +671,13 @@ const startApp = async () => {
     // 4. تشغيل التأثيرات الثقيلة بعد اكتمال رسم الصفحة الأساسية
     setTimeout(() => {
       initWABubble();
-      initSocialProof();
+      /* Social-proof toasts removed: not real order data. */
       initHeartBurst();
       initQuickView();
       initRecentlyViewedBar();
       
       const featEyebrow = document.querySelector(".featured-section .eyebrow");
-      if (featEyebrow) initCountdownTimer(featEyebrow.parentElement, 47);
+      /* Offer countdown removed: no real offer end date. */
     }, 800);
 
   } catch (error) {

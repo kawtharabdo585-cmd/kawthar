@@ -97,6 +97,46 @@ const stableProductId = (rawId, fallbackSeed, usedIds) => {
   return id;
 };
 
+// Normalize sheet categories so every product matches a filter pill.
+const normalizeCategory = (value) => {
+  const c = String(value || "").toLowerCase();
+  if (c.includes("piercing") || c.includes("titanium") || c.includes("earring")) return "piercing";
+  if (c.includes("set")) return "set";
+  if (c.includes("bag")) return "handmade_bag";
+  if (c.includes("necklace")) return "necklace";
+  if (c.includes("bracelet")) return "bracelet";
+  if (c.includes("anklet")) return "anklet";
+  if (c.includes("ring")) return "ring";
+  return c.trim().replace(/\s+/g, "_") || "necklace";
+};
+
+// Material/badge come from the sheet; translate the known Arabic values.
+const translateMaterial = (value, category) => {
+  const m = String(value || "").trim();
+  if (m.includes("تيتانيوم")) return "Implant-Grade Titanium";
+  if (m.includes("ستانلس")) return "Stainless Steel Anti Rust";
+  if (/[A-Za-z]/.test(m)) return m;
+  if (String(category || "").toLowerCase().includes("bag")) return "Handmade";
+  return m || "Stainless Steel Anti Rust";
+};
+
+const translateBadge = (value) => {
+  const b = String(value || "").trim();
+  if (b.includes("وصل حديث")) return "New Arrival";
+  if (b.includes("الأكثر مبيع") || b.includes("الاكثر مبيع")) return "Best Seller";
+  if (b.includes("مميز")) return "Featured";
+  return b || "Featured";
+};
+
+// The sheet image for the titanium product wrongly repeats the cherry-set
+// image while its slug points at assets/products/100.webp (verified nose-
+// piercing photo). Use that image until the sheet itself is corrected.
+const fixProductImage = (name, image, slug) => {
+  if (String(slug || "").includes("assets/products/100.webp")) return "./assets/products/100.webp";
+  if (String(name || "").toLowerCase().includes("titanium")) return "./assets/products/100.webp";
+  return image;
+};
+
 const fetchProductsFromSheet = async () => {
     try {
         const response = await fetch(googleSheetCSVUrl);
@@ -126,15 +166,15 @@ const fetchProductsFromSheet = async () => {
                 id: stableProductId(cleanRow[0], `${nameAr}|${name}|${cleanRow[10] || ""}`, usedIds),
                 nameAr,
                 name,
-                category: cleanRow[3] || 'necklace',
+                category: normalizeCategory(cleanRow[3]),
                 price,
                 badgeAr: cleanRow[5],
-                badge: "Featured",
+                badge: translateBadge(cleanRow[5]),
                 descriptionAr: cleanRow[6],
                 description: cleanRow[7],
                 materialAr: cleanRow[8],
-                material: "Stainless Steel Anti Rust",
-                image: cleanRow[9],
+material: translateMaterial(cleanRow[8], cleanRow[3]),
+image: fixProductImage(name, cleanRow[9], cleanRow[10]),
                 slug: cleanRow[10] || "",
                 alt: nameAr || name
             });

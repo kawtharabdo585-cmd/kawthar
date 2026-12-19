@@ -477,7 +477,7 @@ const init = () => {
 
   // Advanced Features
   initWABubble();
-  initSocialProof();
+  /* Social-proof toasts removed: not real order data. */
   initHeartBurst();
 
   // Track + show recently viewed
@@ -492,7 +492,7 @@ const init = () => {
 
     // Countdown on product page info
     const infoBox = document.querySelector(".product-info-stack");
-    if (infoBox) initCountdownTimer(infoBox, 47);
+    /* Offer countdown removed: no real offer end date. */
   }, 300);
 };
 
