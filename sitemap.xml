@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://kawthar.site/</loc>
-    <lastmod>2026-06-28</lastmod>
-  </url>
-  <url>
-    <loc>https://kawthar.site/shop.html</loc>
-    <lastmod>2026-06-28</lastmod>
-  </url>
+  <url><loc>https://www.kawthar.site/</loc></url>
+  <url><loc>https://www.kawthar.site/shop.html</loc></url>
+  <url><loc>https://www.kawthar.site/product.html</loc></url>
 </urlset>
