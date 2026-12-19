@@ -114,6 +114,7 @@ const normalizeCategory = (value) => {
 const translateMaterial = (value, category) => {
   const m = String(value || "").trim();
   if (m.includes("تيتانيوم")) return "Implant-Grade Titanium";
+  if (String(category || "").toLowerCase().includes("bag")) return "Handmade";
   if (m.includes("ستانلس")) return "Stainless Steel Anti Rust";
   if (/[A-Za-z]/.test(m)) return m;
   if (String(category || "").toLowerCase().includes("bag")) return "Handmade";
