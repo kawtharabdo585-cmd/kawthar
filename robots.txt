@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /dashboard.html
+Disallow: /owner-studio.html
+Disallow: /checkout.html
 
-Sitemap: https://kawthar.site/sitemap.xml
+Sitemap: https://www.kawthar.site/sitemap.xml
