@@ -63,7 +63,7 @@
 
   // Checkout customer details + single WhatsApp order message.
   function setupCheckout() {
-    var confirmBtn = document.getElementById("confirmBtn");
+    var confirmBtn = document.getElementById("confirmBtn") || (document.getElementById("confirmBtnText") || {}).parentElement || document.querySelector(".manual-confirm-btn, #manualConfirmBtn, #kawPayConfirmBtn");
     if (!confirmBtn || document.getElementById("customerDetails")) return;
     var box = document.createElement("div");
     box.id = "customerDetails";
@@ -81,7 +81,7 @@
     // Capture phase + stopPropagation replaces the duplicated legacy
     // confirm handlers so exactly one WhatsApp message is opened.
     document.addEventListener("click", function (event) {
-      if (!event.target.closest("#confirmBtn")) return;
+      if (!confirmBtn.contains(event.target)) return;
       event.preventDefault();
       event.stopPropagation();
       var name = document.getElementById("custName").value.trim();
