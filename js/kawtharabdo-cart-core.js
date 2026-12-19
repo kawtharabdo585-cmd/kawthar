@@ -153,7 +153,7 @@
   function init() {
     injectStyles();
     updateShippingBar();
-    setupCheckout();
+    setupCheckout(); setInterval(fixProductWhatsApp, 700);
     fixProductWhatsApp();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
