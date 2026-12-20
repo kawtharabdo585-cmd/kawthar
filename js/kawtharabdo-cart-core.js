@@ -153,7 +153,7 @@
   function init() {
     injectStyles();
     updateShippingBar();
-    setupCheckout(); setInterval(fixProductWhatsApp, 700); setInterval(function(){var wa=document.querySelector('[aria-label="Chat with us on WhatsApp"]'); if(!wa) return; var d=document.querySelector('aside'); var open=false; if(d){var r=d.getBoundingClientRect(); open=r.width>200 && r.left<window.innerWidth && r.right>window.innerWidth-50 && getComputedStyle(d).visibility!=='hidden';} wa.style.display=open?'none':'';},400);
+    setupCheckout(); setInterval(fixProductWhatsApp, 700); setInterval(function(){var wa=document.querySelector('[aria-label="Chat with us on WhatsApp"]'); if(!wa) return; var open=Array.from(document.querySelectorAll('aside')).some(function(d){var r=d.getBoundingClientRect(); return r.width>200 && r.left<window.innerWidth-100 && r.right>window.innerWidth-50 && getComputedStyle(d).visibility!=='hidden' && getComputedStyle(d).display!=='none';}); wa.style.display=open?'none':'';},400);
     fixProductWhatsApp();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
