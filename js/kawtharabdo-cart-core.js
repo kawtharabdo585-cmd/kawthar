@@ -126,7 +126,7 @@
     if (!/product\.html/.test(location.pathname)) return;
     var title = Array.from(document.querySelectorAll("h1")).find(function (el) { return el.textContent.trim(); }) || { textContent: document.title.split("|")[0] };
     if (!title || !title.textContent.trim()) return;
-    var priceEl = document.querySelector("[class*='price']");
+    var priceEl = Array.from(document.querySelectorAll("main *")).find(function (el) { return /^EGP\s?[0-9]+$/.test(el.textContent.trim()); });
     var price = priceEl ? priceEl.textContent.trim() : "";
     var message = "Hi KAWTHAR! I am interested in: " + title.textContent.trim() +
       (price ? " (" + price + ")" : "") + "\n" + location.href +
